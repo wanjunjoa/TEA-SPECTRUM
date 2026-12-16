@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TEA SPECTRUM</title>
-<meta name="claude:search" content="TEA SPECTRUM is a minimal channel website on faint graph-paper white for a tea color archive, laid out as a 16:9 desktop screen. A gradient band of dark, green, white and black tea colors sits under an Art Deco wordmark, with a teacup-headed lab character below who laughs and takes on the hovered tea color while the page tints to match. Clicking a tea splits the band into a 3D carousel of twenty color code cards, and an archive button saves the selected code, like a swatch book or coverflow gallery.">
+<meta name="claude:search" content="TEA SPECTRUM is a minimal channel website on faint graph-paper white for a tea color archive, laid out for desktop screens. A gradient band of dark, green, white and black tea colors sits under an Art Deco wordmark, with a teacup-headed lab character below who laughs and takes on the hovered tea color while the page tints to match. Clicking a tea splits the band into a 3D carousel of twenty color code cards, and an archive button saves the selected code, like a swatch book or coverflow gallery.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@500;600&family=Noto+Sans+KR:wght@400;500&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
@@ -16,7 +16,7 @@ html,body{height:100%}
 body{margin:0;background:#fbfcfd;color:var(--ink);font:24px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
-#screen{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background-color:#fbfcfd;background-image:linear-gradient(rgba(70,95,120,.085) 1px,transparent 1px),linear-gradient(90deg,rgba(70,95,120,.085) 1px,transparent 1px);background-size:40px 40px;background-position:center;transition:background-color .55s var(--ease)}
+#screen{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background-color:#fbfcfd;background-image:linear-gradient(rgba(70,95,120,.085) 1px,transparent 1px),linear-gradient(90deg,rgba(70,95,120,.085) 1px,transparent 1px);background-size:40px 40px;background-position:center;transition:background-color .55s var(--ease)}
 .view{position:absolute;inset:0;transition:opacity .45s var(--ease)}
 .off{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -26,8 +26,8 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
 <div id="screen">
 
 <style>
-#home{display:flex;flex-direction:column;align-items:center}
-.title{width:760px;height:auto;margin-top:104px}
+#home{display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:56px}
+.title{width:760px;height:auto}
 .band{position:relative;align-self:stretch;height:200px;margin-top:84px;display:grid;grid-template-columns:repeat(4,1fr)}
 .band-bg,.band-fill{position:absolute;inset:0}
 .band-bg{background:linear-gradient(90deg,var(--dark) 0%,var(--dark) 19%,var(--green) 31%,var(--green) 44%,var(--white) 56%,var(--white) 69%,var(--black) 81%,var(--black) 100%)}
@@ -144,8 +144,10 @@ let tea = 1, sel = rep, cards = [], busy = false, cw = 0, ch = 0, k = 1, dragged
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function fit() {
-  k = Math.min(innerWidth / 1920, innerHeight / 1080);
-  scr.style.transform = `scale(${k}) translate(-50%,-50%)`;
+  k = Math.min(innerWidth / 1440, innerHeight / 1080);
+  scr.style.width = innerWidth / k + 'px';
+  scr.style.height = innerHeight / k + 'px';
+  scr.style.transform = `scale(${k})`;
 }
 fit();
 addEventListener('resize', fit);
