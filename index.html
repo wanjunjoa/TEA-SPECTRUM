@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TEA SPECTRUM</title>
+<meta name="claude:search" content="TEA SPECTRUM is a minimal channel website on faint graph-paper white for a tea color archive, laid out as a 16:9 desktop screen. A gradient band of dark, green, white and black tea colors sits under an Art Deco wordmark, with a teacup-headed lab character below who laughs and takes on the hovered tea color while the page tints to match. Clicking a tea splits the band into a 3D carousel of twenty color code cards, and an archive button saves the selected code, like a swatch book or coverflow gallery.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@500;600&family=Noto+Sans+KR:wght@400;500&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#1f2421;--soft:#6f7672;--line:#e1e5e2;--dark:#7a4524;--green:#548b3d;--white:#ddb23f;--black:#ac5439;--ease:cubic-bezier(.2,.75,.2,1)}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#fbfcfd;color:var(--ink);font:24px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+#screen{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background-color:#fbfcfd;background-image:linear-gradient(rgba(70,95,120,.085) 1px,transparent 1px),linear-gradient(90deg,rgba(70,95,120,.085) 1px,transparent 1px);background-size:40px 40px;background-position:center;transition:background-color .55s var(--ease)}
+.view{position:absolute;inset:0;transition:opacity .45s var(--ease)}
+.off{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="screen">
+
+<style>
+#home{display:flex;flex-direction:column;align-items:center}
+.title{width:760px;height:auto;margin-top:104px}
+.band{position:relative;align-self:stretch;height:200px;margin-top:84px;display:grid;grid-template-columns:repeat(4,1fr)}
+.band-bg,.band-fill{position:absolute;inset:0}
+.band-bg{background:linear-gradient(90deg,var(--dark) 0%,var(--dark) 19%,var(--green) 31%,var(--green) 44%,var(--white) 56%,var(--white) 69%,var(--black) 81%,var(--black) 100%)}
+.band-fill{opacity:0;transition:opacity .35s var(--ease),background-color .35s var(--ease)}
+.band.hot .band-fill{opacity:1}
+.seg{position:relative;display:grid;place-items:center;font:600 34px/1.12 "Josefin Sans",sans-serif;letter-spacing:.06em;text-align:center;color:#fff;transition:opacity .3s var(--ease)}
+.seg small{display:block;font:400 18px/1.4 "Noto Sans KR",sans-serif;letter-spacing:0;opacity:.88;margin-top:8px}
+.band.hot .seg{opacity:0}
+.band.hot .seg.on{opacity:1}
+.pru{position:relative;height:490px;aspect-ratio:500/760;transform:translateX(-2.7%);margin-top:40px}
+.pru img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.pru .laugh{opacity:0}
+.hint{position:absolute;left:0;right:0;bottom:30px;margin:0;text-align:center;font-size:18px;color:var(--soft)}
+</style>
+<main id="home" class="view">
+  <img class="title" src="assets/wordmark.png" alt="TEA SPECTRUM" width="1443" height="136">
+  <nav class="band" id="band" aria-label="차 선택">
+    <div class="band-bg"></div>
+    <div class="band-fill" id="fill"></div>
+    <button class="seg" data-i="0"><span>DARK<br>TEA<small>흑차</small></span></button>
+    <button class="seg" data-i="1"><span>GREEN<br>TEA<small>녹차</small></span></button>
+    <button class="seg" data-i="2"><span>WHITE<br>TEA<small>백차</small></span></button>
+    <button class="seg" data-i="3"><span>BLACK<br>TEA<small>홍차</small></span></button>
+  </nav>
+  <div class="pru" aria-hidden="true">
+    <img class="smile" src="assets/pru-smile.png" alt="">
+    <img class="laugh" src="assets/pru-laugh-dark.png" alt="">
+    <img class="laugh" src="assets/pru-laugh-green.png" alt="">
+    <img class="laugh" src="assets/pru-laugh-white.png" alt="">
+    <img class="laugh" src="assets/pru-laugh-black.png" alt="">
+  </div>
+  <p class="hint">색 위에 커서를 올리고, 눌러서 코드를 펼쳐 보세요</p>
+</main>
+
+<style>
+#codes{display:grid;grid-template-rows:120px 1fr 150px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:0 72px}
+.back{display:flex;align-items:center;gap:16px;min-height:56px;color:var(--soft);font-size:26px}
+.back img{width:250px;height:auto}
+.tea{font:600 30px/1 "Josefin Sans",sans-serif;letter-spacing:.06em}
+.tea small{font:400 20px "Noto Sans KR",sans-serif;letter-spacing:0;color:var(--soft);margin-left:14px}
+.stage{position:relative;perspective:2200px;overflow:hidden}
+.card{position:absolute;display:flex;flex-direction:column;justify-content:flex-end;border-radius:14px;overflow:hidden;box-shadow:0 26px 50px -24px rgba(30,40,34,.45),0 0 0 1px rgba(0,0,0,.06);transform-origin:50% 50%;will-change:transform;cursor:pointer;transition:transform .9s var(--ease),opacity .5s var(--ease),border-radius .6s}
+.card .lab{display:flex;align-items:center;gap:12px;height:27%;padding:0 9%;background:#fff;transition:opacity .5s .25s}
+.card .hash{font:500 22px/1 "IBM Plex Mono",monospace;padding:.45em .55em;border:2px solid var(--ink);border-radius:5px}
+.card .id{font:500 17px/1.3 "Noto Sans KR",sans-serif;color:var(--soft);margin-left:auto;text-align:right}
+.card .dot{position:absolute;top:14px;right:14px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(0,0,0,.25);opacity:0;transition:opacity .3s}
+.card.kept .dot{opacity:1}
+.splitting .card{border-radius:0;box-shadow:none}
+.splitting .card .lab{opacity:0}
+.bottom{display:flex;align-items:center;justify-content:space-between;padding:0 72px 20px;transition:opacity .4s}
+.nav{display:flex;align-items:center;gap:16px;color:var(--soft);font-size:22px}
+.nav button{width:60px;height:60px;border-radius:50%;border:2px solid var(--line);font-size:30px;line-height:1;color:var(--ink)}
+.nav button:hover{border-color:var(--ink)}
+.archive{display:flex;align-items:center;gap:20px}
+.archive svg{width:66px;height:66px;flex:none}
+.abtn{min-width:280px;height:76px;padding:0 36px;border:3px solid var(--ink);font:600 30px/1 "Josefin Sans",sans-serif;letter-spacing:.12em;transition:background .2s,color .2s}
+.abtn:hover{background:#f3f4f3}
+.abtn[aria-pressed=true]{background:var(--ink);color:#fff}
+.count{font-size:20px;color:var(--soft);white-space:nowrap}
+.toast{position:absolute;left:50%;bottom:170px;transform:translate(-50%,14px);background:var(--ink);color:#fff;font-size:20px;padding:14px 24px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap;z-index:200}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+<section id="codes" class="view off" aria-label="색상 코드">
+  <div class="top">
+    <button class="back" id="back" aria-label="메인으로 돌아가기"><span aria-hidden="true">←</span><img src="assets/wordmark.png" alt=""></button>
+    <div class="tea" id="teaName"></div>
+  </div>
+  <div class="stage" id="stage"></div>
+  <div class="bottom" id="bottom">
+    <div class="nav">
+      <button id="prev" aria-label="이전 코드">‹</button>
+      <span id="pos"></span>
+      <button id="next" aria-label="다음 코드">›</button>
+    </div>
+    <div class="archive">
+      <span class="count" id="count"></span>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="20" r="14" fill="none" stroke="#1f2421" stroke-width="4"/><path d="M20 10v20M10 20h20" stroke="#1f2421" stroke-width="2"/><circle cx="20" cy="20" r="5" fill="none" stroke="#1f2421" stroke-width="2"/><path d="M30 31l10 11" stroke="#1f2421" stroke-width="6" stroke-linecap="round"/></svg>
+      <button class="abtn" id="abtn" aria-pressed="false">ARCHIVE</button>
+    </div>
+  </div>
+</section>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+{
+const P = {"D":["#f4e6cf","#edd6b5","#e6c59b","#dcb280","#d19f69","#c58d57","#b57b47","#a26839","#8e562e","#7a4524","#723e25","#6a3825","#5f3223","#562d1f","#4c281b","#452414","#3d200f","#321c10","#28170e","#1f120a"],"G":["#f2f2d6","#e9edbf","#dfe7a8","#d1e091","#c1d87e","#afcd73","#9ac168","#83b35c","#6c9f4d","#548b3d","#4c894f","#428459","#347d57","#2d744e","#2a6a42","#245d35","#1e512d","#19432b","#133725","#0e2b1d"],"W":["#f7f6ea","#f2f3de","#efefd1","#f2ebbf","#f3e6ab","#f1dd95","#edd480","#e8c96a","#e3be56","#ddb23f","#d7a73b","#d09b37","#c98f32","#bf832f","#b5772b","#a86c27","#9a6222","#8b571e","#7b4e19","#6c4414"],"R":["#f9e4d3","#f5d3ba","#f1c2a1","#ecb18b","#e59f75","#dd8e62","#d37e53","#c66e46","#b9613f","#ac5439","#a24a35","#994232","#8e3c31","#83372e","#76332a","#692e25","#5c2920","#4f231b","#411d16","#341711"]};
+const TEAS = [
+  {en:'DARK TEA', kr:'흑차', k:'D', c:P.D},
+  {en:'GREEN TEA', kr:'녹차', k:'G', c:P.G},
+  {en:'WHITE TEA', kr:'백차', k:'W', c:P.W},
+  {en:'BLACK TEA', kr:'홍차', k:'R', c:P.R}
+];
+const $ = s => document.querySelector(s);
+const scr = $('#screen'), home = $('#home'), codes = $('#codes'), band = $('#band'), fill = $('#fill'), stage = $('#stage');
+const segs = [...document.querySelectorAll('.seg')];
+const laughs = [...document.querySelectorAll('.pru .laugh')];
+const TINT = ['#f4ede8', '#edf4ea', '#fbf6e4', '#f8ece7'];
+let face = -1, ztop = 1;
+function setFace(i) {
+  if (i === face) return;
+  const prev = face; face = i;
+  if (i >= 0) {
+    const el = laughs[i];
+    el.style.zIndex = ++ztop; el.style.transition = 'opacity .28s ease'; el.style.opacity = 1;
+    if (prev >= 0) setTimeout(() => { if (face !== prev) { laughs[prev].style.transition = 'none'; laughs[prev].style.opacity = 0; } }, 320);
+  } else if (prev >= 0) {
+    laughs[prev].style.transition = 'opacity .28s ease'; laughs[prev].style.opacity = 0;
+  }
+}
+const rep = 9;
+let tea = 1, sel = rep, cards = [], busy = false, cw = 0, ch = 0, k = 1, dragged = false;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function fit() {
+  k = Math.min(innerWidth / 1920, innerHeight / 1080);
+  scr.style.transform = `scale(${k}) translate(-50%,-50%)`;
+}
+fit();
+addEventListener('resize', fit);
+
+let kept = [];
+try { kept = JSON.parse(localStorage.getItem('ts-archive-v1') || '[]'); } catch (e) { kept = []; }
+const save = () => { try { localStorage.setItem('ts-archive-v1', JSON.stringify(kept)); } catch (e) {} };
+const code = (t, i) => TEAS[t].k + '-' + String(i + 1).padStart(2, '0');
+const hexOf = (t, i) => TEAS[t].c[i].toUpperCase();
+const isKept = (t, i) => kept.some(x => (x.hex || '').toUpperCase() === hexOf(t, i));
+
+function hot(i) {
+  if (busy) return;
+  fill.style.backgroundColor = TEAS[i].c[rep];
+  band.classList.add('hot');
+  segs.forEach((s, n) => s.classList.toggle('on', n === i));
+  setFace(i);
+  scr.style.backgroundColor = TINT[i];
+}
+function cool() {
+  band.classList.remove('hot');
+  segs.forEach(s => s.classList.remove('on'));
+  setFace(-1);
+  if (codes.classList.contains('off')) scr.style.backgroundColor = '';
+}
+segs.forEach((s, i) => {
+  s.addEventListener('pointerenter', () => hot(i));
+  s.addEventListener('focus', () => hot(i));
+  s.addEventListener('click', () => open(i));
+});
+band.addEventListener('pointerleave', cool);
+band.addEventListener('focusout', e => { if (!band.contains(e.relatedTarget)) cool(); });
+
+function size() {
+  const w = stage.offsetWidth, h = stage.offsetHeight;
+  cw = Math.min(w * 0.17, h * 0.6, 330);
+  ch = cw * 1.42;
+  return {w, h};
+}
+function place(c, n) {
+  const a = Math.abs(n), s = Math.sign(n);
+  const tx = n ? s * (cw * 0.74 + (a - 1) * cw * 0.33) : 0;
+  const tz = n ? -cw * 0.42 - (a - 1) * cw * 0.1 : 0;
+  c.style.transform = `translate3d(${tx}px,0,${tz}px) rotateY(${-s * 58}deg)`;
+  c.style.opacity = 1;
+  c.style.zIndex = 50 - a;
+}
+function layout() {
+  const r = size();
+  cards.forEach(c => {
+    c.style.width = cw + 'px'; c.style.height = ch + 'px';
+    c.style.left = (r.w - cw) / 2 + 'px'; c.style.top = (r.h - ch) / 2 + 'px';
+  });
+  cards.forEach((c, i) => place(c, i - sel));
+}
+function build() {
+  const t = TEAS[tea];
+  stage.innerHTML = t.c.map((hex, i) => `
+    <div class="card" style="background:${hex}" data-i="${i}" role="button" aria-label="${code(tea, i)} ${hex}">
+      <div class="lab"><span class="hash">${hex.toUpperCase()}</span><span class="id">${code(tea, i)}<br>${t.kr}</span></div>
+      <span class="dot"></span>
+    </div>`).join('');
+  cards = [...stage.querySelectorAll('.card')];
+  cards.forEach((c, i) => c.addEventListener('click', () => { if (!dragged) pick(i); }));
+  $('#teaName').innerHTML = `${t.en}<small>${t.kr} · 코드 ${t.c.length}개</small>`;
+}
+function pick(i) {
+  sel = Math.max(0, Math.min(cards.length - 1, i));
+  cards.forEach((c, n) => place(c, n - sel));
+  status();
+}
+function status() {
+  $('#pos').textContent = `${sel + 1} / ${cards.length}`;
+  const on = isKept(tea, sel), b = $('#abtn');
+  b.setAttribute('aria-pressed', on);
+  b.textContent = on ? 'ARCHIVED' : 'ARCHIVE';
+  $('#count').textContent = kept.length ? `아카이브 ${kept.length}개` : '';
+  cards.forEach((c, n) => c.classList.toggle('kept', isKept(tea, n)));
+}
+
+function open(i) {
+  if (busy) return;
+  busy = true; tea = i; sel = rep;
+  scr.style.backgroundColor = TINT[i];
+  stage.classList.add('splitting');
+  build();
+  const bot = $('#bottom');
+  codes.style.transition = bot.style.transition = 'none';
+  bot.style.opacity = 0;
+  codes.classList.remove('off');
+  void codes.offsetWidth;
+  codes.style.transition = bot.style.transition = '';
+  const r = size();
+  const sr = scr.getBoundingClientRect(), br = band.getBoundingClientRect(), tr = stage.getBoundingClientRect();
+  const bx = (br.left - sr.left) / k, by = (br.top - sr.top) / k, bw = br.width / k, bh = br.height / k;
+  const tx0 = (tr.left - sr.left) / k, ty0 = (tr.top - sr.top) / k;
+  const n = cards.length, sw = bw / n;
+  cards.forEach((c, j) => {
+    c.style.transition = 'none';
+    c.style.width = cw + 'px'; c.style.height = ch + 'px';
+    c.style.left = (r.w - cw) / 2 + 'px'; c.style.top = (r.h - ch) / 2 + 'px';
+    const dx = bx + sw * (j + 0.5) - (tx0 + r.w / 2);
+    const dy = by + bh / 2 - (ty0 + r.h / 2);
+    c.style.transform = `translate3d(${dx}px,${dy}px,0) scale(${(sw + 1) / cw},${bh / ch})`;
+    c.style.opacity = 1;
+    c.style.zIndex = 50;
+  });
+  home.classList.add('off');
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    stage.classList.remove('splitting');
+    cards.forEach((c, j) => {
+      c.style.transition = '';
+      c.style.transitionDelay = reduce ? '0s' : (0.12 + Math.abs(j - sel) * 0.03) + 's';
+      place(c, j - sel);
+    });
+    status();
+    setTimeout(() => {
+      cards.forEach(c => c.style.transitionDelay = '0s');
+      bot.style.opacity = 1;
+      busy = false;
+    }, reduce ? 0 : 1250);
+  }));
+}
+function close() {
+  if (busy) return;
+  codes.classList.add('off');
+  cool();
+  home.classList.remove('off');
+}
+$('#back').addEventListener('click', close);
+$('#prev').addEventListener('click', () => pick(sel - 1));
+$('#next').addEventListener('click', () => pick(sel + 1));
+
+let timer;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(timer); timer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+$('#abtn').addEventListener('click', () => {
+  const id = code(tea, sel), hex = hexOf(tea, sel);
+  if (isKept(tea, sel)) { kept = kept.filter(x => (x.hex || '').toUpperCase() !== hex); toast(`${id} ${hex} 아카이브에서 뺐어요`); }
+  else { kept.push({id, hex, tea: TEAS[tea].en, at: Date.now()}); toast(`${id} ${hex} 아카이브에 담았어요`); }
+  save(); status();
+});
+
+addEventListener('keydown', e => {
+  if (codes.classList.contains('off')) return;
+  if (e.key === 'ArrowLeft') pick(sel - 1);
+  if (e.key === 'ArrowRight') pick(sel + 1);
+  if (e.key === 'Escape') close();
+});
+let sx = null;
+stage.addEventListener('pointerdown', e => { sx = e.clientX; dragged = false; });
+stage.addEventListener('pointerup', e => {
+  if (sx === null) return;
+  const d = e.clientX - sx; sx = null;
+  if (Math.abs(d) > 40) { dragged = true; pick(sel + (d < 0 ? 1 : -1)); }
+});
+stage.addEventListener('wheel', e => {
+  if (busy || Math.abs(e.deltaX) + Math.abs(e.deltaY) < 30) return;
+  e.preventDefault();
+  if (!stage.dataset.lock) { stage.dataset.lock = 1; pick(sel + ((e.deltaY || e.deltaX) > 0 ? 1 : -1)); setTimeout(() => delete stage.dataset.lock, 260); }
+}, {passive: false});
+}
+</script>
+</body>
+</html>
